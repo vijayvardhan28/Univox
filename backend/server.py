@@ -116,3 +116,59 @@ async def get_video(filename: str):
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="Video not found.")
     return FileResponse(file_path)
+
+# --- RVC Integration ---
+try:
+    from rvc_inference import RVCWrapper
+    rvc_wrapper = RVCWrapper(models_dir="rvc_models")
+except ImportError:
+    rvc_wrapper = None
+    print("WARNING: RVC dependencies not found. Voice conversion will not work.")
+
+os.makedirs("rvc_models", exist_ok=True) # Ensure dir exists
+
+@app.get("/rvc/models")
+async def list_rvc_models():
+    """List available RVC models."""
+    if not rvc_wrapper:
+         return {"models": [], "error": "RVC not installed"}
+    return {"models": rvc_wrapper.get_models()}
+
+@app.post("/rvc/convert")
+async def convert_voice(
+    audio_file: UploadFile = File(...),
+    model_name: str = Form(...),
+    f0_up_key: int = Form(0),
+):
+    """Convert voice using RVC."""
+    if not rvc_wrapper:
+        raise HTTPException(status_code=500, detail="RVC dependencies (rvc-python) not installed on server.")
+
+    input_path = os.path.join(UPLOAD_FOLDER, f"rvc_input_{uuid.uuid4()}.wav")
+    output_filename = f"rvc_output_{uuid.uuid4()}.wav"
+    output_path = os.path.join(OUTPUT_AUDIOS_FOLDER, output_filename)
+
+    try:
+        # Save uploaded file
+        with open(input_path, "wb") as buffer:
+            buffer.write(await audio_file.read())
+        
+        # Run inference
+        rvc_wrapper.infer(model_name, input_path, output_path, f0_up_key)
+        
+        return JSONResponse({
+            "output_url": f"http://127.0.0.1:8000/audios/{output_filename}",
+            "message": "Conversion successful"
+        })
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        if os.path.exists(input_path):
+            os.remove(input_path)
+
+@app.get("/audios/{filename}")
+async def get_audio(filename: str):
+    file_path = os.path.join(OUTPUT_AUDIOS_FOLDER, filename)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Audio not found.")
+    return FileResponse(file_path)

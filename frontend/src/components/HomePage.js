@@ -14,7 +14,8 @@ function HomePage() {
                 <h1 className="logo">Univox</h1>
                 <div className="nav-buttons">
                     <button className="nav-button">Upload</button>
-                    <Link  to='/login'><button className="nav-button">Login</button></Link>
+                    <Link to='/rvc'><button className="nav-button">Voice Conversion</button></Link>
+                    <Link to='/login'><button className="nav-button">Login</button></Link>
                 </div>
             </header>
 
@@ -50,16 +51,16 @@ function HomePage() {
                     <h3>Demo</h3>
                     <p>Watch our demo to see how it works!</p>
                     <div className="video-container" style={{ display: 'flex', alignItems: 'center' }}>
-  <iframe
-    width="560"
-    height="315"
-    src="https://www.youtube.com/embed/MRivVG0-GCg?si=" // Change to embed URL
-    title="YouTube demo video"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-    allowFullScreen
-  ></iframe>
-  <button className="arrow-button" onClick={() => navigate('/Demo')} style={{ marginLeft: '10px' }}>→</button>
-</div>
+                        <iframe
+                            width="560"
+                            height="315"
+                            src="https://www.youtube.com/embed/MRivVG0-GCg?si=" // Change to embed URL
+                            title="YouTube demo video"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                        ></iframe>
+                        <button className="arrow-button" onClick={() => navigate('/Demo')} style={{ marginLeft: '10px' }}>→</button>
+                    </div>
 
                 </section>
 
